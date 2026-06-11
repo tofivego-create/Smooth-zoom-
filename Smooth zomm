@@ -1,0 +1,94 @@
+--// Smooth Zoom Mini UI
+--// Bulat Kecil + Draggable + Smooth
+--// Taruh di LocalScript
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+-- SETTINGS
+local normalFOV = 70
+local zoomFOV = 30
+local zoomEnabled = false
+
+camera.FieldOfView = normalFOV
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "SmoothZoomGUI"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- FRAME BULAT KECIL
+local frame = Instance.new("Frame")
+frame.Parent = gui
+frame.Size = UDim2.new(0,110,0,110)
+frame.Position = UDim2.new(0.05,0,0.4,0)
+frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+
+local frameCorner = Instance.new("UICorner")
+frameCorner.CornerRadius = UDim.new(1,0)
+frameCorner.Parent = frame
+
+local frameStroke = Instance.new("UIStroke")
+frameStroke.Color = Color3.fromRGB(70,70,70)
+frameStroke.Thickness = 2
+frameStroke.Parent = frame
+
+-- TOGGLE BULAT
+local toggle = Instance.new("TextButton")
+toggle.Parent = frame
+toggle.Size = UDim2.new(0,70,0,70)
+toggle.Position = UDim2.new(0.5,-35,0.5,-35)
+toggle.BackgroundColor3 = Color3.fromRGB(45,45,45)
+toggle.Text = "OFF"
+toggle.TextColor3 = Color3.new(1,1,1)
+toggle.Font = Enum.Font.GothamBold
+toggle.TextSize = 18
+toggle.AutoButtonColor = true
+
+local toggleCorner = Instance.new("UICorner")
+toggleCorner.CornerRadius = UDim.new(1,0)
+toggleCorner.Parent = toggle
+
+local toggleStroke = Instance.new("UIStroke")
+toggleStroke.Color = Color3.fromRGB(100,100,100)
+toggleStroke.Thickness = 1.8
+toggleStroke.Parent = toggle
+
+-- SMOOTH ZOOM
+local function setZoom(state)
+	zoomEnabled = state
+
+	local tween = TweenService:Create(
+		camera,
+		TweenInfo.new(
+			0.35,
+			Enum.EasingStyle.Sine,
+			Enum.EasingDirection.Out
+		),
+		{
+			FieldOfView = state and zoomFOV or normalFOV
+		}
+	)
+
+	tween:Play()
+
+	if state then
+		toggle.Text = "ON"
+		toggle.BackgroundColor3 = Color3.fromRGB(0,170,0)
+	else
+		toggle.Text = "OFF"
+		toggle.BackgroundColor3 = Color3.fromRGB(45,45,45)
+	end
+end
+
+-- CLICK
+toggle.MouseButton1Click:Connect(function()
+	setZoom(not zoomEnabled)
+end)
